@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import fotoLogo from "../assets/logo.png"
 import MenuItem from "../componentes/menuItem";
 import {Utensils, Hamburger, CakeSlice, GlassWater, Beer, Martini} from 'lucide-react';
-import Nav from "../componentes/nav";
+
 
 
 const sections = [
@@ -203,10 +203,6 @@ const sections = [
 ];
 
 export default function Menu() {
-  const [active, setActive] = useState("categoria1");
-
-  const current = sections.find((s) => s.id === active);
-
   return (
     <div className="w-full min-h-screen bg-stone-100 font-serif overflow-x-hidden">
       <div className="w-full max-w-6xl mx-auto bg-white min-h-screen shadow-xl">
@@ -217,10 +213,7 @@ export default function Menu() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: "easeOut" }}
           className="px-5 sm:px-10 pt-12 pb-6 text-center flex flex-col items-center rounded-b-4xl"
-          style={{
-            background:
-              "linear-gradient(160deg,#3B1F0A 0%,#6B3A1F 60%,#8B4F2A 100%)",
-          }}
+          style={{ background: "linear-gradient(160deg,#3B1F0A 0%,#6B3A1F 60%,#8B4F2A 100%)" }}
         >
           <motion.p
             initial={{ opacity: 0 }}
@@ -269,49 +262,48 @@ export default function Menu() {
           </motion.p>
         </motion.div>
 
-        {/* NAV */}
-        <Nav sections={sections} active={active} setActive={setActive}/>
-
-        {/* CONTENIDO */}
-        <div className="px-5 sm:px-10 py-8">
-          <AnimatePresence mode="wait">
+        {/* TODAS LAS SECCIONES */}
+        <div className="px-5 sm:px-10 py-8 flex flex-col gap-14">
+          {sections.map((section, sectionIndex) => (
             <motion.div
-              key={active}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.25, ease: "easeInOut" }}
+              key={section.id}
+              id={section.id}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.4, ease: "easeOut", delay: sectionIndex * 0.05 }}
             >
               <div className="flex items-center gap-3 mb-8">
-                <motion.div
-                  initial={{ scale: 0.7, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ type: "spring", stiffness: 300, damping: 18 }}
-                  className="w-12 h-12 rounded-full bg-orange-50 flex items-center justify-center text-2xl flex-shrink-0"
-                >
-                  {<current.emoji className="text-amber-900"/>}
-                </motion.div>
-
+                <div className="w-12 h-12 rounded-full bg-orange-50 flex items-center justify-center flex-shrink-0">
+                  {<section.emoji className="text-amber-900" />}
+                </div>
                 <h2
                   className="text-3xl sm:text-4xl text-amber-900 leading-tight"
                   style={{ fontFamily: "'Georgia', serif" }}
                 >
-                  {current.title}
+                  {section.title}
                 </h2>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-10">
-                {current.items.map((item, i) => (
+                {section.items.map((item, i) => (
                   <MenuItem key={i} {...item} index={i} />
                 ))}
               </div>
+
+              {/* Separador entre secciones (excepto la última) */}
+              {sectionIndex < sections.length - 1 && (
+                <div className="mt-12 flex items-center gap-4">
+                  <div className="flex-1 h-px bg-stone-200" />
+                  <span className="text-stone-400 text-sm tracking-widest">✦</span>
+                  <div className="flex-1 h-px bg-stone-200" />
+                </div>
+              )}
             </motion.div>
-          </AnimatePresence>
+          ))}
         </div>
 
-        <div>
-          <Footer />
-        </div>
+        <Footer />
       </div>
     </div>
   );
